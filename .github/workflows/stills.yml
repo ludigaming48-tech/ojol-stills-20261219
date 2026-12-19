@@ -1,0 +1,21 @@
+name: stills-ojol
+on: [push, workflow_dispatch]
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        frame: [60, 230, 350, 460, 550, 630, 720, 820, 940, 1060, 1180, 1320, 1390]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm}
+      - run: npm ci
+      - run: |
+          mkdir -p out
+          VIDEO=02_ojol_telat REMOTION_LOOK=full npx remotion still src/index.ts Video out/f${{ matrix.frame }}.png --frame=${{ matrix.frame }} --gl=swangle --timeout=300000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: still-${{ matrix.frame }}
+          path: out/f${{ matrix.frame }}.png
